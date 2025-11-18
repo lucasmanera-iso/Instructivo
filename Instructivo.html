@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Manual: Sistema de Asistencia y Carga Horaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#667eea;
+      --card:#ffffff;
+      --accent:#764ba2;
+      --muted:#6b7280;
+      --maxw:1400px;
+      --fs-title:36px;
+      --fs-section:28px;
+      --sidebar-w:320px;
+      --gutter:40px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "DM Sans", sans-serif;
+      color:#111;
+      background:var(--bg);
+      line-height:1.9;
+      letter-spacing:1px;
+      font-size:20px;
+      font-weight: 700;
+      overflow-x:hidden; /* evita scroll horizontal */
+      justify-content: center;
+    }
+
+    /* Header */
+    header{background:transparent;box-shadow:0 8px 25px rgba(0,0,0,.06);position:relative;z-index:1400}
+    .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:20px 40px}
+    .brand{display:flex;gap:16px;align-items:center}
+    .brand img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    h1{font-size:var(--fs-title);margin:0}
+    p.lead{margin:6px 0 0;color:#fff;font-size:18px}
+
+    nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}
+    nav a{padding:8px 12px;background:var(--card);border-radius:8px;text-decoration:none;color:#4f5050;border:1px solid rgba(11,102,209,.08);font-size:16px}
+
+    /* Layout: fixed sidebar + content area */
+    main{min-height:calc(100vh - 140px);} /* espacio mínimo */
+    aside{position:fixed;left:0;top:0px;height:100vh;width:var(--sidebar-w);padding:300px 40px 100px 40px;box-shadow:2px 0 20px rgba(0,0,0,.04);background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);overflow:auto;z-index:1300}
+
+    /* Article area: leave space for sidebar using padding on a container */
+    .content-wrap{margin-left:calc(var(--sidebar-w) + var(--gutter));background-color: var(--bg);padding:60px 80px;max-width:calc(100vw - var(--sidebar-w) - var(--gutter) - 40px)}
+    article{background:var(--card);padding:0;border-radius:20px;box-shadow:0 12px 40px rgb(0, 0, 0);}
+
+    section{padding:40px}
+    section+section{margin-top:48px}
+    h2{margin:0 0 24px;font-size:var(--fs-section);letter-spacing:0.6px}
+
+    /* Step cards */
+    .step{padding:28px 32px;background:var(--bg);border-radius:16px;margin-top:30px;line-height:1.8;font-size:20px;box-shadow:0 12px 38px rgba(0,0,0,.04);} 
+
+    pre{background:#0b1724;color:#fff;padding:12px;border-radius:8px;overflow:auto}
+
+    /* Image cards (tarjetas grandes) */
+    figure{margin:60px 0;padding:18px;background:var(--bg);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.04);display:flex;align-items:center;justify-content:center}
+    figure img{display:block;width:100%;height:auto;max-width:1200px;border-radius:12px;border:1px solid #e9ecef}
+    figcaption{font-size:15px;color:var(--muted);margin-top:10px;text-align:center}
+
+    .toc{background:transparent;padding:0;border-radius:12px}
+    .toc strong{display:block;margin-bottom:12px;font-size:18px}
+    .toc ul{list-style:none;padding:0;margin:0}
+    .toc li{margin:12px 0}
+    .toc a{color:#ffffff;text-decoration:none;font-size:16px}
+
+    .kbd{display:inline-block;background:#111;color:#fff;padding:6px 10px;border-radius:6px;font-size:14px}
+    footer{padding:24px 0;color:var(--muted);font-size:15px}
+
+    .img-chica{ width: 80%; border-radius: 20px}
+    .img-grande{ width: 80%; margin: 2vw 4vw 2vw 4vw; box-shadow: #111 5px 10px 25px; border-radius: 20px; padding: 40px; }
+    ol{align-items: center;}
+     li {margin: 20px 0px;}
+
+
+    /* Responsive adjustments */
+    @media (max-width:1200px){
+      :root{--sidebar-w:260px}
+      .content-wrap{margin-left:calc(var(--sidebar-w) + 24px);padding:40px 32px;max-width:calc(100vw - var(--sidebar-w) - 60px)}
+      .step{font-size:24px}
+      h1{font-size:30px}
+      :root{--fs-section:22px}
+    }
+    @media (max-width:900px){
+      aside{position:static;height:auto;width:100%;padding:20px}
+      .content-wrap{margin-left:0;padding:28px 20px;max-width:none}
+      figure{margin:30px 0}
+      .sidebar-toggle{display:block}
+      *{font-size:10px}
+
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="sidebar-toggle" aria-label="Abrir menú" onclick="toggleSidebar()" style="position:fixed;left:12px;top:12px;z-index:1400;padding:10px 12px;border-radius:8px;border:none;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.06);cursor:pointer;display:none;">☰</button>
+
+    <div class="wrap brand">
+      <img src="images/logo-placeholder.png" alt="Logo (pegar aquí)">
+      <div>
+        <h1>Manual del Sistema de Asistencia y Carga Horaria</h1>
+        <p class="lead">Instructivo para profesores — Procedimientos de ingreso, designación y carga horaria.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <nav>
+        <a href="#intro">Introducción</a>
+        <a href="#ingreso">Paso 1 - Ingreso</a>
+        <a href="#designacion">Paso 2 - Designación</a>
+        <a href="#carga">Paso 3 - Carga</a>
+        <a href="#importante">Importante</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <aside id="sidebar">
+    <div class="toc">
+      <strong>Contenido</strong>
+      <ul>
+        <li><a href="#intro">Introducción</a></li>
+        <li><a href="#ingreso">Paso 1 - Ingreso</a></li>
+        <li><a href="#designacion">Paso 2 - Designación</a></li>
+        <li><a href="#carga">Paso 3 - Carga</a></li>
+        <li><a href="#importante">Información importante</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="content-wrap">
+    <article>
+      <section id="intro">
+        <h2>Introducción</h2>
+        <p>Este manual describe los pasos para utilizar el sistema de asistencia online y la carga horaria del personal docente y no docente. Incluye el acceso al sistema, la designación de horarios y cómo cargar/modificar turnos.</p>
+      </section>
+
+      <section id="ingreso">
+        <h2>Paso 1 — Ingreso</h2>
+        <figure>
+          <img class="img-grande" src="images/paso1.png" alt="">
+        </figure>
+        <div class="step">
+          <ol>
+            <li>Ingresar al sitio: <strong>https://www.oclock.com.ar</strong></li>
+            <li>Login: utilizar su <strong>Nº de documento (sin puntos)</strong> y su contraseña.</li>
+            <img class="img-chica" src="images/paso2.png" alt="">
+            <li>Si no tiene contraseña, usar la provisoria <span class="kbd">123456</span> (puede cambiarla luego).</li>
+            <li>Si olvidó la contraseña, solicitar blanqueo por WhatsApp al <strong>3777506467</strong>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="designacion">
+        <h2>Paso 2 — Designación</h2>
+        <figure>
+          <img  class="img-grande" src="images/paso3.png" alt="">
+        </figure>
+        <div class="step">
+          <p>Al principio de la pagina podremos visualizar un recuadro con nuestra información como nuestro nombre, id, telefono, correo electronico y codigo del reloj. Ademas veremos 2 botones para modificar nuestro datos o la contraseña</p>
+          <img src="/images/paso3a.png" alt="" class="img-chica">
+          <p>Una vez logueado, seleccionar la <strong>designación de horario</strong> que corresponde desplegando la opción correspondiente.</p>
+          <img src="/images/paso3b.png" alt="" class="img-chica">
+          <ul>
+            <li>Elegir la opción <strong style="color: rgb(15, 88, 25);" > Agregar horario</strong> para asignar un horario a esa función.</li>
+            <li><strong style="color: rgb(155, 25, 25);">Eliminar</strong> horarios que no correspondan o que presenten errores.</li>
+            <li><strong style="color: rgb(32, 75, 155);">Marcar asistencia</strong> online si la materia lo permite</li>
+            <img src="/images/paso3c.png" alt="" class="img-chica">            
+          </ul>
+        </div>
+      </section>
+
+      <section id="carga">
+        <h2>Paso 3 — Carga</h2>
+        <figure>
+          <img class="img-grande" src="images/paso4.png" alt="">
+        </figure>
+        <div class="step">
+          <ol>
+            <li>Verificar que la materia y función estén correctamente asignadas.</li>
+            <img src="/images/paso4a.png" alt="" class="img-chica">
+            <li>Ingresar las horas de <strong style="color: rgb(86, 15, 88);">entrada y salida</strong> para cada día asignado.</li>
+            <li>Presionar <strong style="color: rgb(212, 180, 38);">Cargar</strong> para guardar la información.</li>            
+            <img src="/images/paso4b.png" alt="" class="img-chica">
+          </ol>
+        </div>
+      </section>
+
+      <section id="importante">
+        <h2>Información importante</h2>
+        <ul>
+          <li>Toda modificación de horario durante el cursado debe informarse por WhatsApp al <strong>3777506467</strong> para que la novedad sea cargada.</li>
+          <li>La asistencia en línea solo se habilita en las materias que se cumplan en la modalidad correspondiente (extensiones/asignaturas online).</li>
+          <li>Todo el personal deberá cumplir el horario declarado y registrar sus movimientos en reloj biométrico o registro online, según corresponda.</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2>Preguntas frecuentes (FAQ)</h2>
+        <p><strong>¿Qué hago si olvidé mi contraseña?</strong><br>Contactar por WhatsApp al <strong>3777506467</strong> solicitando blanqueo.</p>
+        <p><strong>¿Puedo modificar un horario por mi cuenta?</strong><br>Si realizás una modificación durante el cursado, avisar al mismo número para que quede registrada la novedad.</p>
+        <p><strong>¿A qué número de teléfono me comunico si hay errores?</strong><br>WhatsApp: <strong>3777506467</strong>.</p>
+      </section>
+
+      <footer>
+        <p>Versión del instructivo: 1.0</p>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    // Scroll suave cuando se clickea en TOC
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click',e=>{
+        e.preventDefault();
+        const id = a.getAttribute('href');
+        const el = document.querySelector(id);
+        if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+      })
+    })
+
+    function toggleSidebar(){
+      const sb=document.getElementById('sidebar');
+      if(sb.style.display==='none'){sb.style.display='block';}
+      else {sb.style.display='none';}
+    }
+    // responsive: hide sidebar on small screens
+    function adaptSidebar(){
+      const sb = document.getElementById('sidebar');
+      const btn = document.querySelector('.sidebar-toggle');
+      if(window.innerWidth < 1000){sb.style.display='none';btn.style.display='block';}
+      else {sb.style.display='block';btn.style.display='none';}
+    }
+    window.addEventListener('resize',adaptSidebar);
+    adaptSidebar();
+  </script>
+</body>
+</html>;
+  </script>
+</body>
+</html>
